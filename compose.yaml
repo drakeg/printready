@@ -1,0 +1,8 @@
+services:
+  inspection:
+    build: .
+    volumes:
+      - ./output:/app/output
+    network_mode: none
+    mem_limit: 2g
+    cpus: 2
