@@ -2,6 +2,7 @@ import hashlib
 import pytest
 from printready.demo import fixtures
 from printready.engine import inspect
+from printready.settings import inspection_limits
 
 @pytest.fixture
 def models(tmp_path):
@@ -35,3 +36,17 @@ def test_limits(models):
     p=models/"valid.stl"
     for kwargs in ({"units":None},{"units":"mm","max_faces":1},{"units":"mm","max_bytes":1}):
         with pytest.raises(ValueError): inspect(p,[220]*3,**kwargs)
+
+def test_configurable_limits(models, monkeypatch):
+    monkeypatch.setenv("PRINTREADY_MAX_BYTES", "1")
+    with pytest.raises(ValueError, match="Invalid STL"):
+        inspect(models / "valid.stl", [220] * 3, units="mm")
+    monkeypatch.setenv("PRINTREADY_MAX_BYTES", "50000000")
+    monkeypatch.setenv("PRINTREADY_MAX_FACES", "1")
+    with pytest.raises(ValueError, match="face limit"):
+        inspect(models / "valid.stl", [220] * 3, units="mm")
+
+def test_invalid_configurable_limits(monkeypatch):
+    monkeypatch.setenv("PRINTREADY_MAX_FACES", "0")
+    with pytest.raises(ValueError, match="positive integer"):
+        inspection_limits()
