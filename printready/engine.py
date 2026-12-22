@@ -2,8 +2,12 @@
 from pathlib import Path
 import numpy as np
 import trimesh
+from .settings import inspection_limits
 
-def inspect(path, build_mm, *, units, orientation=(0,0,0), max_bytes=50_000_000, max_faces=500_000):
+def inspect(path, build_mm, *, units, orientation=(0,0,0), max_bytes=None, max_faces=None):
+    limits = inspection_limits()
+    max_bytes = limits["max_bytes"] if max_bytes is None else max_bytes
+    max_faces = limits["max_faces"] if max_faces is None else max_faces
     path = Path(path)
     if units not in ("mm", "cm", "in"):
         raise ValueError("Confirm model units: mm, cm or in")

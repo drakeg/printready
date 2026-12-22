@@ -3,6 +3,7 @@ import json, html
 import numpy as np
 import trimesh
 from .engine import inspect
+from .settings import inspection_limits
 
 def fixtures(folder):
     folder.mkdir(parents=True, exist_ok=True)
@@ -29,6 +30,8 @@ def render(mesh, path):
         plot.close()
 
 def main():
+    limits = inspection_limits()
+    print(f"Using inspection limits: {limits['max_bytes']} bytes, {limits['max_faces']} faces")
     folder=Path("output")
     models=fixtures(folder/"models")
     sections=[]
